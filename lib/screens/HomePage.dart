@@ -13,6 +13,7 @@ class _HomePageState extends State<HomePage> {
   List<CameraDescription> cameras = [];
   CameraController? cameraController;
   bool isTorchOn = false;
+  bool isManualOverride = false;
   late Light _light;
   int _luxValue = 0;
 
@@ -31,18 +32,17 @@ class _HomePageState extends State<HomePage> {
       _luxValue = luxValue;
     });
 
-    // Define a threshold for darkness (e.g., luxValue < 20)
-    if (_luxValue < 20 && !isTorchOn) {
-      _turnFlashOn();
-    } else if (_luxValue >= 20 && isTorchOn) {
-      _turnFlashOff();
+    if (!isManualOverride) {
+      if (_luxValue < 20 && !isTorchOn) {
+        _turnFlashOn();
+      } else if (_luxValue >= 20 && isTorchOn) {
+        _turnFlashOff();
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-
-
     return _buildUI();
   }
 
@@ -61,7 +61,7 @@ class _HomePageState extends State<HomePage> {
                 cameraController!,
               ),
             ),
-            Text("brightness ${_luxValue}",
+            Text("Brightness: $_luxValue",
                 style: TextStyle(color: Colors.white, fontSize: 20)),
             ElevatedButton(
               onPressed: _toggleFlashlight,
@@ -98,16 +98,13 @@ class _HomePageState extends State<HomePage> {
       });
 
       try {
-        // Turn on the flashlight
         await cameraController!.setFlashMode(FlashMode.torch);
       } catch (e) {
-        // Handle any errors that occur while setting the flashlight
         print('Error turning on flashlight: $e');
       }
     }
   }
 
-  // Method to turn off the flashlight
   void _turnFlashOff() async {
     if (cameraController != null && cameraController!.value.isInitialized) {
       setState(() {
@@ -115,17 +112,18 @@ class _HomePageState extends State<HomePage> {
       });
 
       try {
-        // Turn off the flashlight
         await cameraController!.setFlashMode(FlashMode.off);
       } catch (e) {
-        // Handle any errors that occur while turning off the flashlight
         print('Error turning off flashlight: $e');
       }
     }
   }
 
-  // Toggle flashlight manually
   void _toggleFlashlight() async {
+    setState(() {
+      isManualOverride = !isManualOverride;
+    });
+
     if (isTorchOn) {
       _turnFlashOff();
     } else {
