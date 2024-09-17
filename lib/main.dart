@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:snap_cheques/screens/HomePage.dart';
+import 'package:snap_cheques/screens/ScanDocument.dart';
 import 'package:snap_cheques/utils/style.dart';
 
 void main() {
@@ -27,7 +28,8 @@ class MyApp extends StatelessWidget {
       ),
       home: Scaffold(
         backgroundColor: Colors.transparent,
-        body: HomePage(),
+        body: ScanDocument()
+        // HomePage(),
       ),
     );
   }
