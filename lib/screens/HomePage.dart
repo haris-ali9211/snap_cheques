@@ -1,6 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:light/light.dart';
 import 'package:flutter/material.dart';
+import 'dart:async';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -16,16 +17,18 @@ class _HomePageState extends State<HomePage> {
   bool isManualOverride = false;
   late Light _light;
   int _luxValue = 0;
+  StreamSubscription<int>? _lightSubscription;
 
   @override
   void initState() {
     super.initState();
     _setupCameraController();
     _light = Light();
-    _light.lightSensorStream.listen(_onData);
+    _lightSubscription = _light.lightSensorStream.listen(_onData);
   }
 
   void _onData(int luxValue) async {
+    if (!mounted) return;
     setState(() {
       _luxValue = luxValue;
     });
@@ -58,7 +61,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // Build the camera preview widget
   Widget _buildCameraPreview() {
     if (cameraController == null || cameraController?.value.isInitialized == false) {
       return const Center(child: CircularProgressIndicator());
@@ -66,7 +68,6 @@ class _HomePageState extends State<HomePage> {
     return CameraPreview(cameraController!);
   }
 
-  // Flashlight toggle button with high priority and full width
   Widget _buildFlashToggleButton() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -103,7 +104,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // Manual override switch for the flashlight
   Widget _buildManualOverrideSwitch() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -115,7 +115,6 @@ class _HomePageState extends State<HomePage> {
             isManualOverride = value;
           });
           if (!isManualOverride) {
-            // Re-enable automatic control when manual override is turned off
             _handleAutoFlashlightControl();
           }
         },
@@ -123,7 +122,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // Setup camera controller
   Future<void> _setupCameraController() async {
     List<CameraDescription> _camera = await availableCameras();
     if (_camera.isNotEmpty) {
@@ -132,12 +130,13 @@ class _HomePageState extends State<HomePage> {
         cameraController = CameraController(_camera.first, ResolutionPreset.high);
       });
       cameraController?.initialize().then((_) {
-        setState(() {});
+        if (mounted) {
+          setState(() {});
+        }
       });
     }
   }
 
-  // Method to turn on the flashlight
   void _turnFlashOn() async {
     if (cameraController != null && cameraController!.value.isInitialized) {
       setState(() {
@@ -152,7 +151,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // Method to turn off the flashlight
   void _turnFlashOff() async {
     if (cameraController != null && cameraController!.value.isInitialized) {
       setState(() {
@@ -167,10 +165,9 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // Toggle flashlight based on user action
   void _toggleFlashlight() async {
     setState(() {
-      isManualOverride = true; // Enable manual override when button is pressed
+      isManualOverride = true;
     });
 
     if (isTorchOn) {
@@ -180,7 +177,6 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  // Automatically control flashlight based on light sensor when manual override is off
   void _handleAutoFlashlightControl() {
     if (_luxValue < 20 && !isTorchOn) {
       _turnFlashOn();
@@ -191,6 +187,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _lightSubscription?.cancel();
     cameraController?.dispose();
     super.dispose();
   }
