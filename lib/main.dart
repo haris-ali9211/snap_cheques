@@ -11,10 +11,9 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return  MaterialApp(
+    return MaterialApp(
       title: 'Snap Cheques',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -26,10 +25,56 @@ class MyApp extends StatelessWidget {
         appBarTheme: buildAppBarTheme(),
         fontFamily: 'OpenSans',
       ),
-      home: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: ScanDocument()
-        // HomePage(),
+      home: const MainPage(), // Moving the scaffold here
+    );
+  }
+}
+
+class MainPage extends StatelessWidget { // New widget to hold Scaffold
+  const MainPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Snap Cheques'),
+        centerTitle: true,
+        backgroundColor: Colors.blue,
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Wrap ElevatedButton in SizedBox to give it a fixed width
+            SizedBox(
+              width: 200, // Set a common width for the button
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const HomePage()),
+                  );
+                },
+                child: const Text('Test Light Sensor'),
+              ),
+            ),
+            SizedBox(width: 20), // Space between the buttons
+            SizedBox(
+              width: 200, // Set the same width for the second button
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const ScanDocument()),
+                  );
+                },
+                child: const Text('Test ML Kit'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -69,4 +114,3 @@ InputDecorationTheme buildInputDecorationTheme() {
     ),
   );
 }
-
