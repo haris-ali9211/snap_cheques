@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:snap_cheques/screens/HomePage.dart';
 import 'package:snap_cheques/screens/ScanDocument.dart';
+import 'package:snap_cheques/screens/TextExtractor.dart';
 import 'package:snap_cheques/utils/style.dart';
 
 void main() {
@@ -71,6 +72,20 @@ class MainPage extends StatelessWidget { // New widget to hold Scaffold
                   );
                 },
                 child: const Text('Test ML Kit'),
+              ),
+            ),
+            SizedBox(width: 20), // Space between the buttons
+            SizedBox(
+              width: 200, // Set the same width for the second button
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => const TextExtractor()),
+                  );
+                },
+                child: const Text('Test OCR'),
               ),
             ),
           ],
