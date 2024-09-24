@@ -5,7 +5,6 @@ import android.widget.Toast
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
-import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.CAPTURE_MODE_AUTO
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.CAPTURE_MODE_MANUAL
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.RESULT_FORMAT_JPEG
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions.SCANNER_MODE_FULL
@@ -16,9 +15,20 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugins.GeneratedPluginRegistrant
 
+
 class MainActivity : FlutterFragmentActivity() {
 
     private lateinit var methodChannelResult: MethodChannel.Result
+
+    // Document Scanner options
+    private val options = GmsDocumentScannerOptions.Builder()
+            .setGalleryImportAllowed(false)
+            .setPageLimit(2)
+            .setResultFormats(RESULT_FORMAT_JPEG, SCANNER_MODE_FULL)
+            .setScannerMode(CAPTURE_MODE_MANUAL)
+            .build()
+
+    private val scanner = GmsDocumentScanning.getClient(options)
 
     // Scanner launcher for document scanning result
     private val scannerLauncher = registerForActivityResult(
@@ -35,6 +45,7 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    // Override the configureFlutterEngine method to set up the camera and document scanning method channels
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         // Register generated plugins
         GeneratedPluginRegistrant.registerWith(flutterEngine)
@@ -45,20 +56,14 @@ class MainActivity : FlutterFragmentActivity() {
                 "documentScannerPlatform"
         ).setMethodCallHandler { call, result ->
             methodChannelResult = result
-            if (call.method == "scan") {
-                val option = call.arguments as String
-                val options = getScannerOptions(option)
-                val scanner = GmsDocumentScanning.getClient(options)
-
+            if (call.method.equals("scan")) {
                 scanner.getStartScanIntent(this)
                         .addOnSuccessListener { intentSender: IntentSender? ->
                             scannerLauncher.launch(
                                     IntentSenderRequest.Builder(intentSender!!).build()
                             )
                         }
-                        .addOnFailureListener { e: Exception ->
-                            Toast.makeText(this, e.message, Toast.LENGTH_LONG).show()
-                        }
+                        .addOnFailureListener { e: Exception -> Toast.makeText(this, e.message, Toast.LENGTH_LONG).show() }
             } else {
                 result.notImplemented()
             }
@@ -71,38 +76,8 @@ class MainActivity : FlutterFragmentActivity() {
         )
     }
 
-    private fun getScannerOptions(option: String): GmsDocumentScannerOptions {
-        return when (option) {
-            "option1" -> GmsDocumentScannerOptions.Builder()
-                    .setGalleryImportAllowed(false)
-                    .setPageLimit(2)
-                    .setResultFormats(RESULT_FORMAT_JPEG, SCANNER_MODE_FULL)
-                    .setScannerMode(CAPTURE_MODE_MANUAL)
-                    .build()
-            "option2" -> GmsDocumentScannerOptions.Builder()
-                    .setGalleryImportAllowed(false)
-                    .setPageLimit(2)
-                    .setResultFormats(RESULT_FORMAT_JPEG)
-                    .setScannerMode(CAPTURE_MODE_MANUAL)
-                    .build()
-            "option3" -> GmsDocumentScannerOptions.Builder()
-                    .setGalleryImportAllowed(false)
-                    .setPageLimit(2)
-                    .setResultFormats(RESULT_FORMAT_JPEG, SCANNER_MODE_FULL)
-                    .setScannerMode(CAPTURE_MODE_AUTO)
-                    .build()
-            "option4" -> GmsDocumentScannerOptions.Builder()
-                    .setGalleryImportAllowed(false)
-                    .setPageLimit(2)
-                    .setResultFormats(RESULT_FORMAT_JPEG)
-                    .setScannerMode(CAPTURE_MODE_AUTO)
-                    .build()
-            else -> GmsDocumentScannerOptions.Builder()
-                    .setGalleryImportAllowed(false)
-                    .build() // Default option if none matches
-        }
-    }
 
+    // Make sure to properly handle the camera's lifecycle events
     override fun onResume() {
         super.onResume()
         // Handle any camera or scanner resume logic if needed
