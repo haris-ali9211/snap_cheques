@@ -29,7 +29,9 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   flutter:
+
     sdk: flutter
+
   camera: ^0.10.0+1
 #  path_provider: ^2.0.11
   light: ^3.0.1
@@ -38,6 +40,7 @@ dependencies:
   gallery_picker: ^0.5.1
   google_mlkit_text_recognition: ^0.13.1
   cupertino_icons: ^1.0.2
+  path_provider: ^2.1.4
 
 dev_dependencies:
   flutter_test:
@@ -59,6 +62,8 @@ flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
+  assets:
+    - assets/images/hardcoded_image.jpg
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
